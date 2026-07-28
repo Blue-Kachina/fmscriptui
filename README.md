@@ -2,7 +2,7 @@
 
 Renders ` ```filemaker-script ` fenced code blocks into accordion-style HTML, similar to how [mermaid](https://github.com/mermaid-js/mermaid) turns ` ```mermaid ` blocks into diagrams. Ships with a matching [highlight.js](https://github.com/highlightjs/highlight.js) language definition for embedded FileMaker calculation syntax, and a plain CSS stylesheet.
 
-No build step, no required dependencies. `highlight.js` is an optional peer — if `window.hljs` is present, embedded calculation blocks get syntax highlighted; otherwise they render as plain text.
+No build step, no required dependencies. `highlight.js` is an optional peer — if `window.hljs` is present, embedded calculation blocks get highlighted through it; otherwise a small built-in, dependency-free tokenizer (`filemaker-highlight.js`) highlights them instead, using the same grammar data and producing the same `.hljs-*` classes, so `filemaker-script.css` styles either path identically.
 
 ## Install
 
@@ -53,4 +53,6 @@ See **[FENCE_FORMAT.md](FENCE_FORMAT.md)** for the full, authoritative spec — 
 |---|---|
 | `fmscriptui` | `renderFileMakerScripts(root = document)` |
 | `fmscriptui/hljs-language` | default export: `(hljs) => languageDefinition`, for `hljs.registerLanguage('filemaker', ...)` |
+| `fmscriptui/filemaker-highlight` | `highlightFileMakerCalc(code)` — the dependency-free fallback used automatically by `render.js` when `window.hljs` is absent; also importable directly |
+| `fmscriptui/filemaker-grammar` | raw keyword/function/pattern data shared by the two highlighters above |
 | `fmscriptui/filemaker-script.css` | plain CSS for `.fm-*` classes and `language-filemaker` syntax colors |
