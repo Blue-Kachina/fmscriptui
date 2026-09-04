@@ -51,7 +51,16 @@ function tokenBase(stream, state) {
         return 'string';
     }
     if (stream.match(VARIABLE_PATTERN)) {
-        return 'variable';
+        // 'variableName.local' (a dotted CodeMirror tag path, not one of the single-word legacy
+        // style names @codemirror/language's stream-parser table aliases -- see below) resolves to
+        // tags.local(tags.variableName), a fitting description of a FileMaker $var/$$global
+        // reference. Deliberately NOT the bare 'variable' legacy name (-> plain tags.variableName):
+        // this app's only active HighlightStyle (@codemirror/language's own `defaultHighlightStyle`,
+        // consumed at fallback priority via `basicSetup` -- there's no fuller theme layered on top)
+        // has no rule for the bare tag, only specific modified variants (`local(variableName)`,
+        // `special(variableName)`, `definition(variableName)`), so anything landing on the bare tag
+        // silently renders with no color at all.
+        return 'variableName.local';
     }
     if (stream.match(NUMBER_PATTERN)) {
         return 'number';
@@ -63,7 +72,11 @@ function tokenBase(stream, state) {
         const word = stream.current();
         if (KEYWORD_SET.has(word)) return 'keyword';
         if (BUILT_IN_SET.has(word)) return 'atom';
-        if (FUNCTION_SET.has(word)) return 'builtin';
+        // Same reasoning as the variable case above: the legacy 'builtin' style name resolves to
+        // tags.standard(tags.variableName), which this app's defaultHighlightStyle doesn't rule on
+        // either. 'variableName.special' (-> tags.special(tags.variableName)) does have a rule, and
+        // reads fine for FileMaker's built-in functions (Let, Trim, Get, Case, ...).
+        if (FUNCTION_SET.has(word)) return 'variableName.special';
         return null;
     }
     stream.next();
