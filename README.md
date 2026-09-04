@@ -54,5 +54,31 @@ See **[FENCE_FORMAT.md](FENCE_FORMAT.md)** for the full, authoritative spec — 
 | `fmscriptui` | `renderFileMakerScripts(root = document)` |
 | `fmscriptui/hljs-language` | default export: `(hljs) => languageDefinition`, for `hljs.registerLanguage('filemaker', ...)` |
 | `fmscriptui/filemaker-highlight` | `highlightFileMakerCalc(code)` — the dependency-free fallback used automatically by `render.js` when `window.hljs` is absent; also importable directly |
-| `fmscriptui/filemaker-grammar` | raw keyword/function/pattern data shared by the two highlighters above |
+| `fmscriptui/filemaker-codemirror` | `filemakerCalc()` — a CodeMirror 6 `LanguageSupport` (built on `StreamLanguage`) for editing/highlighting a `filemaker` fence inline, the same as any other CodeMirror-backed language. Requires `@codemirror/language` as a peer. |
+| `fmscriptui/filemaker-grammar` | raw keyword/function/pattern data shared by the highlighters above |
 | `fmscriptui/filemaker-script.css` | plain CSS for `.fm-*` classes and `language-filemaker` syntax colors |
+
+### CodeMirror usage
+
+```js
+import { filemakerCalc } from 'fmscriptui/filemaker-codemirror';
+import { EditorState } from '@codemirror/state';
+
+const state = EditorState.create({
+    doc: 'Get ( CurrentDate ) + 1',
+    extensions: [filemakerCalc()],
+});
+```
+
+To make `filemaker` selectable from a `@codemirror/language-data`-style language picker (e.g.
+`@milkdown/components`' `CodeMirrorBlock`), register it as a `LanguageDescription`:
+
+```js
+import { LanguageDescription } from '@codemirror/language';
+
+const filemakerLanguage = LanguageDescription.of({
+    name: 'FileMaker',
+    alias: ['filemaker', 'fmfn'],
+    load: () => import('fmscriptui/filemaker-codemirror').then((m) => m.filemakerCalc()),
+});
+```

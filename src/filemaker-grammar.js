@@ -1,9 +1,10 @@
 /**
  * Shared FileMaker calculation grammar data.
  *
- * Single source of truth for the keyword/function lists and token patterns, consumed by both
- * hljs-language.js (the highlight.js integration, for consumers that provide `window.hljs`)
- * and filemaker-highlight.js (the dependency-free fallback tokenizer used when they don't).
+ * Single source of truth for the keyword/function lists and token patterns, consumed by
+ * hljs-language.js (the highlight.js integration, for consumers that provide `window.hljs`),
+ * filemaker-highlight.js (the dependency-free fallback tokenizer used when they don't), and
+ * filemaker-codemirror.js (a CodeMirror 6 language for inline-editable syntax highlighting).
  */
 
 const CONTROL_KEYWORDS = 'if case';
@@ -65,3 +66,14 @@ export const FUNCTIONS = [
 export const VARIABLE_PATTERN = /\$\$?[A-Za-z_][A-Za-z0-9_]*/;
 export const NUMBER_PATTERN = /\b(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)\b/;
 export const OPERATOR_PATTERN = /<=|>=|<>|[+\-*\/=^<>&;,≠≤≥]/;
+
+function toSet(spaceJoined) {
+    return new Set(spaceJoined.split(/\s+/).filter(Boolean));
+}
+
+// Set forms of the three word lists above, for consumers that classify a bare word token
+// themselves (filemaker-highlight.js, filemaker-codemirror.js) rather than handing the raw
+// space-joined lists to a scanner that does its own lookup (hljs-language.js).
+export const KEYWORD_SET = toSet(KEYWORDS);
+export const BUILT_IN_SET = toSet(BUILTIN_CONSTANTS);
+export const FUNCTION_SET = toSet(FUNCTIONS);

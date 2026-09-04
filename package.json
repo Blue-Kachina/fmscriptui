@@ -1,7 +1,7 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "name": "fmscriptui",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Renders ```filemaker-script fenced code blocks (as produced from FileMaker Pro script XML) into accordion-style HTML, with a matching highlight.js language definition and a built-in dependency-free highlighter fallback.",
     "type": "module",
     "main": "src/render.js",
@@ -10,6 +10,7 @@
         "./hljs-language": "./src/hljs-language.js",
         "./filemaker-highlight": "./src/filemaker-highlight.js",
         "./filemaker-grammar": "./src/filemaker-grammar.js",
+        "./filemaker-codemirror": "./src/filemaker-codemirror.js",
         "./filemaker-script.css": "./filemaker-script.css"
     },
     "files": [
@@ -18,9 +19,13 @@
         "README.md"
     ],
     "peerDependencies": {
+        "@codemirror/language": ">=6",
         "highlight.js": ">=10"
     },
     "peerDependenciesMeta": {
+        "@codemirror/language": {
+            "optional": true
+        },
         "highlight.js": {
             "optional": true
         }

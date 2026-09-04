@@ -8,15 +8,7 @@
  * token categories this one grammar needs (comments, strings, variables, numbers, operators,
  * keyword/built-in/function words) — it is not a general-purpose highlighting engine.
  */
-import { KEYWORDS, BUILTIN_CONSTANTS, FUNCTIONS } from './filemaker-grammar.js';
-
-function toSet(spaceJoined) {
-    return new Set(spaceJoined.split(/\s+/).filter(Boolean));
-}
-
-const KEYWORD_SET = toSet(KEYWORDS);
-const BUILT_IN_SET = toSet(BUILTIN_CONSTANTS);
-const FUNCTION_SET = toSet(FUNCTIONS);
+import { KEYWORD_SET, BUILT_IN_SET, FUNCTION_SET } from './filemaker-grammar.js';
 
 // Alternation order doesn't matter for correctness here (the branches' possible starting
 // characters don't overlap, except comment vs. operator on '/' — comment is listed first so a
