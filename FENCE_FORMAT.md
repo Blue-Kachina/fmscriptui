@@ -44,7 +44,7 @@ N. Step Name [ optional summary ] *(disabled)*
 ### Option lines
 
 Indented beneath a step header, exactly 3 spaces then an arrow:
-
+ 
 ```
    → Key: Value
 ```
