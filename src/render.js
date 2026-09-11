@@ -17,6 +17,28 @@ const HIGHLIGHTED_STEPS = new Set([
 
 let calcIdCounter = 0;
 
+// Control-flow steps that affect nesting depth, mirroring FileMaker's Script Editor indentation.
+const BLOCK_OPEN = new Set(['If', 'Loop']);
+const BLOCK_MID = new Set(['Else If', 'Else']);
+const BLOCK_CLOSE = new Set(['End If', 'End Loop']);
+
+function assignDepths(steps) {
+    let depth = 0;
+    for (const step of steps) {
+        if (BLOCK_CLOSE.has(step.name)) {
+            depth = Math.max(0, depth - 1);
+            step.depth = depth;
+        } else if (BLOCK_MID.has(step.name)) {
+            step.depth = Math.max(0, depth - 1);
+        } else {
+            step.depth = depth;
+        }
+        if (BLOCK_OPEN.has(step.name)) {
+            depth += 1;
+        }
+    }
+}
+
 function parseScript(text) {
     const lines = text.split('\n');
     const steps = [];
@@ -89,6 +111,7 @@ function parseScript(text) {
     }
 
     flushStep();
+    assignDepths(steps);
     return steps;
 }
 
@@ -125,8 +148,10 @@ function renderStep(step) {
         ? `<span class="fm-step-disabled-marker">//</span>`
         : '';
 
+    const depthStyle = step.depth > 0 ? ` style="--fm-depth: ${step.depth}"` : '';
+
     if (step.options.length === 0) {
-        return `<div class="fm-step fm-step--simple${commentClass}${disabledClass}">
+        return `<div class="fm-step fm-step--simple${commentClass}${disabledClass}"${depthStyle}>
             <div class="fm-step-header">${numHtml}${disabledMarker}${nameHtml}${summaryHtml}</div>
         </div>`;
     }
@@ -145,7 +170,7 @@ function renderStep(step) {
         return `<tr><td class="fm-key">${keyHtml}</td><td class="fm-val">${valHtml}</td></tr>`;
     }).join('');
 
-    return `<details class="fm-step${commentClass}${disabledClass}">
+    return `<details class="fm-step${commentClass}${disabledClass}"${depthStyle}>
         <summary class="fm-step-header">
             ${headerContent}
         </summary>

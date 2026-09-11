@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4rem 0.75rem;
+    padding: 0.4rem 0.75rem 0.4rem calc(0.75rem + var(--fm-depth, 0) * 0.85rem);
     background: #fff;
     list-style: none;
 }
@@ -104,7 +104,7 @@ details.fm-step > summary.fm-step-header:hover {
 }
 
 .fm-step-body {
-    padding: 0.25rem 0.75rem 0.5rem 3.5rem;
+    padding: 0.25rem 0.75rem 0.5rem calc(3.5rem + var(--fm-depth, 0) * 0.85rem);
     background: #fff;
 }
 
