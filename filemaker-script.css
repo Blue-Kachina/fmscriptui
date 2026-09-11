@@ -54,6 +54,42 @@ details.fm-step > summary.fm-step-header:hover {
 
 .fm-step-header::-webkit-details-marker { display: none; }
 
+.fm-block-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    color: #9ca3af;
+    border: none;
+    border-radius: 0.25rem;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s, color 0.15s;
+}
+
+.fm-block-toggle:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: #374151;
+}
+
+.fm-block-toggle--collapsed {
+    transform: rotate(-90deg);
+}
+
+[data-step-index][hidden] {
+    display: none;
+}
+
+@media print {
+    .fm-script [data-step-index][hidden] {
+        display: block !important;
+    }
+}
+
 .fm-step-num {
     color: #9ca3af;
     min-width: 2.25rem;
