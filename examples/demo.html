@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>fmscriptui demo</title>
+    <link rel="stylesheet" href="../filemaker-script.css">
+    <!--
+        Manual test page. Serve the repo root over HTTP (ES modules don't load from file://), e.g. PhpStorm's
+        built-in server ("Open in Browser" on this file) or `npx serve .`, then open /examples/demo.html.
+        Local modules come from ../src; highlight.js and CodeMirror come from CDNs. Every CodeMirror package is
+        loaded through this import map (esm.sh's `*` prefix keeps their own imports bare), so there is exactly
+        one copy of @codemirror/state, @lezer/common, etc. Versions match package-lock.json.
+    -->
+    <script type="importmap">
+    {
+        "imports": {
+            "@codemirror/autocomplete": "https://esm.sh/*@codemirror/autocomplete@6.18.6",
+            "@codemirror/commands": "https://esm.sh/*@codemirror/commands@6.8.1",
+            "@codemirror/language": "https://esm.sh/*@codemirror/language@6.13.1",
+            "@codemirror/state": "https://esm.sh/*@codemirror/state@6.7.6",
+            "@codemirror/streamparser": "https://esm.sh/*@codemirror/streamparser@6.0.0",
+            "@codemirror/view": "https://esm.sh/*@codemirror/view@6.43.14",
+            "@lezer/common": "https://esm.sh/*@lezer/common@1.5.3",
+            "@lezer/highlight": "https://esm.sh/*@lezer/highlight@1.2.5",
+            "@lezer/lr": "https://esm.sh/*@lezer/lr@1.4.11",
+            "@marijn/find-cluster-break": "https://esm.sh/*@marijn/find-cluster-break@1.0.4",
+            "crelt": "https://esm.sh/*crelt@1.0.7",
+            "style-mod": "https://esm.sh/*style-mod@4.1.4",
+            "w3c-keyname": "https://esm.sh/*w3c-keyname@2.2.8"
+        }
+    }
+    </script>
+    <style>
+        :root { color-scheme: light; }
+        body {
+            margin: 0;
+            padding: 24px 16px 64px;
+            background: #f8fafc;
+            color: #0f172a;
+            font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        main { max-width: 1200px; margin: 0 auto; }
+        h1 { font-size: 1.6rem; margin: 0 0 4px; }
+        h2 { font-size: 1.2rem; margin: 40px 0 4px; border-top: 1px solid #e2e8f0; padding-top: 24px; }
+        h3 { font-size: 0.95rem; margin: 0 0 8px; color: #334155; }
+        p.lede, p.note { color: #475569; margin: 0 0 16px; }
+        .pair { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 900px) { .pair { grid-template-columns: 1fr 1fr; } }
+        .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; min-width: 0; }
+        .status { font-size: 0.85rem; color: #64748b; margin: 8px 0 0; }
+        .status.error { color: #b91c1c; }
+        .checklist { margin: 0; padding-left: 20px; color: #334155; }
+        .checklist li { margin: 4px 0; }
+        kbd { font: 0.85em ui-monospace, monospace; border: 1px solid #cbd5e1; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #f1f5f9; }
+        code.inline { font: 0.9em ui-monospace, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+        #editor .cm-editor { border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+        #editor .cm-editor.cm-focused { outline: 2px solid #93c5fd; }
+        #editor .cm-scroller { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+        #cursor-node { font: 0.85rem ui-monospace, monospace; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>fmscriptui demo</h1>
+    <p class="lede">Manual test page for the renderer, both calculation highlighters, and the CodeMirror language.</p>
+
+    <h2>1. <code class="inline">filemaker-script</code> fence</h2>
+    <p class="note">The same fence rendered twice: once through highlight.js and once through the built-in fallback.
+        The calculation colours should match exactly. Try the chevrons on <em>If</em> and <em>Loop</em>, open steps, and the copy buttons.</p>
+    <div class="pair">
+        <section class="panel">
+            <h3>highlight.js</h3>
+            <div id="script-hljs"></div>
+            <p class="status" id="status-hljs">Loading highlight.js…</p>
+        </section>
+        <section class="panel">
+            <h3>Built-in fallback (no <code class="inline">window.hljs</code>)</h3>
+            <div id="script-fallback"></div>
+        </section>
+    </div>
+
+    <h2>2. Standalone <code class="inline">filemaker</code> fence</h2>
+    <p class="note">A calculation on its own, the way a consumer would highlight a <code class="inline">```filemaker</code> block.</p>
+    <div class="pair">
+        <section class="panel">
+            <h3>highlight.js</h3>
+            <pre><code class="language-filemaker" id="calc-hljs"></code></pre>
+        </section>
+        <section class="panel">
+            <h3>Built-in fallback</h3>
+            <pre><code class="language-filemaker" id="calc-fallback"></code></pre>
+        </section>
+    </div>
+
+    <h2>3. CodeMirror editor</h2>
+    <p class="note">Uses <code class="inline">filemakerCalc()</code>, with a highlight style using the same colours as the stylesheet.
+        The box underneath re-renders the editor's text through the fallback highlighter as you type, so both can be compared.</p>
+    <div class="pair">
+        <section class="panel">
+            <h3>Editor</h3>
+            <div id="editor"></div>
+            <p class="status" id="cursor-node">Node at cursor: –</p>
+            <p class="status" id="status-cm">Loading CodeMirror…</p>
+        </section>
+        <section class="panel">
+            <h3>Things to try</h3>
+            <ul class="checklist">
+                <li><code class="inline">MyCustomFormat</code> is coloured as a function even though its <code class="inline">(</code> is on a later line. Delete the <code class="inline">(</code> and it should turn plain.</li>
+                <li><code class="inline">~today</code>, <code class="inline">~days</code> are coloured as variables, like <code class="inline">$x</code> and <code class="inline">$$x</code>.</li>
+                <li><kbd>Ctrl</kbd>+<kbd>/</kbd> toggles <code class="inline">//</code> comments on the selected lines.</li>
+                <li>Typing <code class="inline">(</code> <code class="inline">[</code> <code class="inline">{</code> <code class="inline">"</code> auto-closes; <code class="inline">'</code> does not.</li>
+                <li>Open a string or <code class="inline">/*</code> comment and check that the rest of the document recolours, then close it again.</li>
+                <li>The fallback box below should match the editor colour-for-colour.</li>
+            </ul>
+            <h3 style="margin-top:16px">Same text via the fallback highlighter</h3>
+            <pre><code class="language-filemaker hljs" id="editor-mirror"></code></pre>
+        </section>
+    </div>
+</main>
+
+<!-- Samples live in text/plain blocks so they need no HTML or JS escaping -->
+<script type="text/plain" id="sample-script">1. Allow User Abort [ Off ]
+   → Allow user to abort: Off
+
+2. Set Error Capture [ On ]
+   → Capture errors: On
+
+3. Set Variable [ $param ; Value: Get ( ScriptParameter ) ]
+   → Name: $param
+   → Value:
+      Let ( [
+         ~raw = Get ( ScriptParameter ) ;
+         ~list = Substitute ( ~raw ; "," ; ¶ )  // comma list -> return-delimited
+      ] ;
+         ~list
+      )
+
+4. If [ not IsEmpty ( $param ) and Contacts::Status = "Active" ]
+   → Condition:
+      not IsEmpty ( $param ) and Contacts::Status = "Active"
+
+5. # (comment) [ Walk each value ]
+
+6. Set Variable [ $i ; Value: 0 ]
+   → Name: $i
+   → Value: 0
+
+7. Loop
+8. Exit Loop If [ $i ≥ ValueCount ( $param ) ]
+   → Condition:
+      $i ≥ ValueCount ( $param )
+
+9. Set Variable [ $i ; Value: $i + 1 ]
+   → Name: $i
+   → Value:
+      $i + 1
+
+10. Set Variable [ $$lastValue ]
+   → Name: $$lastValue
+   → Value:
+      /* custom function whose ( is on the next line */
+      MyCustomFormat
+      ( GetValue ( $param ; $i ) ; ${Contacts Table}::First_Name )
+
+11. Perform Script [ "Log Value" ] *(disabled)*
+
+12. End Loop
+13. End If
+
+Exit Script [ Result: True ]
+   → Result:
+      True
+</script>
+
+<script type="text/plain" id="sample-calc">// Days until renewal, as text
+Let ( [
+   ~today = Get ( CurrentDate ) ;
+   ~days = Contacts::RenewalDate - ~today
+] ;
+   Case (
+      ~days < 0 ; "Expired " & Abs ( ~days ) & " days ago" ;
+      ~days = 0 ; "Renews today" ;
+      "Renews in " & ~days & " days" & ¶ & "(" & ${Plan Name} & ")"
+   )
+)</script>
+
+<script type="text/plain" id="sample-editor">/* Edit me */
+Let ( [
+   ~today = Get ( CurrentDate ) ;
+   ~days = Contacts::RenewalDate - ~today ;
+   $$debug = False
+] ;
+   If ( ~days ≤ 0 xor IsEmpty ( $$override ) ;
+      MyCustomFormat
+      ( "Expired" ; ~days ) ;
+      "Renews in " & ~days & " days" & ¶ & 1.5e3
+   )
+)</script>
+
+<script type="module">
+    import { renderFileMakerScripts } from '../src/render.js';
+    import { highlightFileMakerCalc } from '../src/filemaker-highlight.js';
+    import filemakerHljsLanguage from '../src/hljs-language.js';
+
+    const text = (id) => document.getElementById(id).textContent.replace(/^\n/, '');
+
+    function addFence(containerId, source) {
+        const pre = document.createElement('pre');
+        const code = document.createElement('code');
+        code.className = 'language-filemaker-script';
+        code.textContent = source;
+        pre.appendChild(code);
+        document.getElementById(containerId).appendChild(pre);
+    }
+
+    // Fallback path first, while window.hljs is still unset; render.js checks it at render time.
+    addFence('script-fallback', text('sample-script'));
+    renderFileMakerScripts(document.getElementById('script-fallback'));
+
+    const calcFallback = document.getElementById('calc-fallback');
+    calcFallback.innerHTML = highlightFileMakerCalc(text('sample-calc'));
+    calcFallback.classList.add('hljs');
+
+    // highlight.js path
+    const status = document.getElementById('status-hljs');
+    try {
+        const { default: hljs } = await import('https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/es/core.min.js');
+        hljs.registerLanguage('filemaker', filemakerHljsLanguage);
+        window.hljs = hljs;
+
+        addFence('script-hljs', text('sample-script'));
+        renderFileMakerScripts(document.getElementById('script-hljs'));
+
+        const calcHljs = document.getElementById('calc-hljs');
+        calcHljs.textContent = text('sample-calc');
+        hljs.highlightElement(calcHljs);
+
+        status.textContent = `highlight.js ${hljs.versionString}`;
+    } catch (err) {
+        status.textContent = `highlight.js failed to load: ${err.message}`;
+        status.classList.add('error');
+        console.error(err);
+    }
+</script>
+
+<script type="module">
+    import { highlightFileMakerCalc } from '../src/filemaker-highlight.js';
+
+    const status = document.getElementById('status-cm');
+    const mirror = document.getElementById('editor-mirror');
+    const cursorNode = document.getElementById('cursor-node');
+    const doc = document.getElementById('sample-editor').textContent;
+
+    try {
+        const [{ EditorState }, view, commands, { closeBrackets, closeBracketsKeymap }, language, { tags }, { filemakerCalc }] =
+            await Promise.all([
+                import('@codemirror/state'),
+                import('@codemirror/view'),
+                import('@codemirror/commands'),
+                import('@codemirror/autocomplete'),
+                import('@codemirror/language'),
+                import('@lezer/highlight'),
+                import('../src/filemaker-codemirror.js'),
+            ]);
+        const { EditorView, keymap, lineNumbers, drawSelection, highlightActiveLine } = view;
+        const { defaultKeymap, history, historyKeymap, indentWithTab } = commands;
+        const { HighlightStyle, syntaxHighlighting, bracketMatching, syntaxTree } = language;
+
+        // Same colours as filemaker-script.css, keyed by the tags filemaker-codemirror.js assigns
+        const filemakerStyle = HighlightStyle.define([
+            { tag: tags.operatorKeyword, color: '#6d28d9' },
+            { tag: tags.special(tags.variableName), color: '#7c3aed' },
+            { tag: tags.atom, color: '#2563eb' },
+            { tag: tags.literal, color: '#0f766e' },
+            { tag: tags.typeName, color: '#15803d' },
+            { tag: tags.escape, color: '#c2410c' },
+            { tag: tags.local(tags.variableName), color: '#9333ea' },
+            { tag: tags.number, color: '#1d4ed8' },
+            { tag: tags.string, color: '#0369a1' },
+            { tag: tags.operator, color: '#374151' },
+            { tag: [tags.lineComment, tags.blockComment], color: '#6b7280', fontStyle: 'italic' },
+        ]);
+
+        const updateSidePanels = (state) => {
+            mirror.innerHTML = highlightFileMakerCalc(state.doc.toString());
+            const pos = state.selection.main.head;
+            const node = syntaxTree(state).resolveInner(pos, -1);
+            cursorNode.textContent = `Node at cursor: ${node.name}`;
+        };
+
+        const editor = new EditorView({
+            parent: document.getElementById('editor'),
+            state: EditorState.create({
+                doc,
+                extensions: [
+                    lineNumbers(),
+                    history(),
+                    drawSelection(),
+                    highlightActiveLine(),
+                    bracketMatching(),
+                    closeBrackets(),
+                    keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
+                    filemakerCalc(),
+                    syntaxHighlighting(filemakerStyle),
+                    EditorView.updateListener.of((update) => {
+                        if (update.docChanged || update.selectionSet) updateSidePanels(update.state);
+                    }),
+                ],
+            }),
+        });
+        updateSidePanels(editor.state);
+        status.textContent = 'CodeMirror loaded';
+    } catch (err) {
+        status.textContent = `CodeMirror failed to load: ${err.message}`;
+        status.classList.add('error');
+        console.error(err);
+    }
+</script>
+</body>
+</html>

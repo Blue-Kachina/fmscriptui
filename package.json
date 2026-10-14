@@ -1,7 +1,7 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "name": "fmscriptui",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "description": "Renders ```filemaker-script fenced code blocks (as produced from FileMaker Pro script XML) into accordion-style HTML, with a matching highlight.js language definition and a built-in dependency-free highlighter fallback.",
     "type": "module",
     "main": "src/render.js",
@@ -9,6 +9,7 @@
         ".": "./src/render.js",
         "./hljs-language": "./src/hljs-language.js",
         "./filemaker-highlight": "./src/filemaker-highlight.js",
+        "./filemaker-lexer": "./src/filemaker-lexer.js",
         "./filemaker-grammar": "./src/filemaker-grammar.js",
         "./filemaker-codemirror": "./src/filemaker-codemirror.js",
         "./filemaker-script.css": "./filemaker-script.css"
@@ -18,12 +19,25 @@
         "filemaker-script.css",
         "README.md"
     ],
+    "scripts": {
+        "test": "node --test",
+        "generate:names": "node tools/generate-calc-names.mjs",
+        "sync:upstream": "node tools/sync-upstream.mjs"
+    },
     "peerDependencies": {
         "@codemirror/language": ">=6",
-        "highlight.js": ">=10"
+        "@lezer/common": ">=1",
+        "@lezer/highlight": ">=1",
+        "highlight.js": ">=11.6"
     },
     "peerDependenciesMeta": {
         "@codemirror/language": {
+            "optional": true
+        },
+        "@lezer/common": {
+            "optional": true
+        },
+        "@lezer/highlight": {
             "optional": true
         },
         "highlight.js": {
@@ -34,5 +48,12 @@
     "repository": {
         "type": "git",
         "url": "git+https://github.com/Blue-Kachina/fmscriptui.git"
+    },
+    "devDependencies": {
+        "@codemirror/language": "^6.13.1",
+        "@codemirror/state": "^6.7.6",
+        "@lezer/common": "^1.5.3",
+        "@lezer/highlight": "^1.2.5",
+        "highlight.js": "^11.12.0"
     }
 }

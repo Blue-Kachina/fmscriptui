@@ -1,79 +1,57 @@
 /**
  * Shared FileMaker calculation grammar data.
  *
- * Single source of truth for the keyword/function lists and token patterns, consumed by
- * hljs-language.js (the highlight.js integration, for consumers that provide `window.hljs`),
- * filemaker-highlight.js (the dependency-free fallback tokenizer used when they don't), and
+ * Single source of truth for the name lists and token patterns, consumed by filemaker-lexer.js (the reference
+ * tokenizer, which the dependency-free fallback highlighter filemaker-highlight.js renders from),
+ * hljs-language.js (the highlight.js integration, for consumers that provide `window.hljs`) and
  * filemaker-codemirror.js (a CodeMirror 6 language for inline-editable syntax highlighting).
+ *
+ * The names come from the calculation catalogue that fmscriptinventory scrapes from Claris' help, via the
+ * generated filemaker-calc-names.generated.js. The token rules mirror FMCuttingBoard's .fmcalc lexer, so the
+ * same calculation highlights the same way here, in its JetBrains/VS Code plugins, and in its golden tests.
+ *
+ * FileMaker names are case-insensitive, so every Set below holds lowercased names: look words up with
+ * `SET.has(word.toLowerCase())`.
  */
+import { CATALOGUE_SOURCE, CONSTANT_NAMES, FUNCTION_NAMES, GET_CONSTANT_NAMES } from './filemaker-calc-names.generated.js';
 
-const CONTROL_KEYWORDS = 'if case';
-const LOGICAL_KEYWORDS = 'and or not xor';
+export { CATALOGUE_SOURCE, CONSTANT_NAMES, FUNCTION_NAMES, GET_CONSTANT_NAMES };
 
-export const KEYWORDS = `${CONTROL_KEYWORDS} ${LOGICAL_KEYWORDS}`;
+/** Word operators. If, Case and Let are not keywords in FileMaker: they are ordinary functions. */
+export const LOGICAL_KEYWORDS = Object.freeze(['and', 'or', 'xor', 'not']);
 
-export const BUILTIN_CONSTANTS = [
-    'boolean byte char class double float int interface long short void',
-    'True true False false',
-    'JSONArray JSONBoolean JSONNull JSONNumber JSONObject JSONRaw JSONString',
-    'Plain Bold Italic Underline HighlightYellow Condense Extend Strikethrough',
-    'SmallCaps Superscript Subscript Uppercase Lowercase Titlecase WordUnderline',
-    'DoubleUnderline AllStyles',
-    'objectType hasFocus objectName containsFocus isFrontPanel isActive',
-    'isObjectHidden bounds left right top bottom width height rotation',
-    'startPoint endPoint source content enclosingObject containedObjects',
-].join(' ');
+// Regex sources (no flags) for the token rules. Every one of them needs the 'u' flag for the \p{...} classes.
 
-export const FUNCTIONS = [
-    // Math
-    'Abs Acos Asin Atan Ceiling Cos Degrees Div Exp Floor Int Lg Ln Log Max Min Mod Pi Radians Round Sign Sin Sqrt Tan Truncate',
-    // Statistical
-    'Average Count StDev StDevP Sum Variance VarianceP',
-    // Text
-    'Char Code Exact Filter FilterValues Left LeftValues LeftWords Length Lower Middle MiddleValues MiddleWords',
-    'Position Proper Quote Replace Right RightValues RightWords Substitute TextColor TextColorRemove TextFont',
-    'TextFontRemove TextFormatRemove TextSize TextSizeRemove TextStyleAdd TextStyleRemove Trim TrimAll Upper WordCount',
-    // Date/Time
-    'Date Day DayName DayNameJ DayOfWeek DayOfYear Hour Minute Month MonthName MonthNameJ Seconds Time Timestamp WeekOfYear WeekOfYearFiscal Year YearName',
-    // Conversion
-    'GetAsBoolean GetAsCSS GetAsDate GetAsNumber GetAsSVG GetAsText GetAsTime GetAsTimestamp GetAsURLEncoded',
-    // Get family
-    'Get',
-    // Database/Fields
-    'DatabaseNames FieldBounds FieldComment FieldIDs FieldNames FieldRepetitions FieldStyle FieldType GetField GetFieldName GetNthRecord GetRepetition GetSummary GetValue Lookup LookupNext',
-    // Japanese text
-    'Hiragana KanaHankaku KanaZenkaku KanjiNumeral Katakana NumToJText RomanHankaku RomanZenkaku',
-    // Layout/Window
-    'GetLayoutObjectAttribute LayoutIDs LayoutNames LayoutObjectNames WindowNames',
-    // List
-    'List ValueCount ValueListIDs ValueListItems ValueListNames',
-    // Script/Relation
-    'RelationInfo ScriptIDs ScriptNames',
-    // Table
-    'TableIDs TableNames',
-    // Financial
-    'FV NPV PMT PV',
-    // Logical/Special
-    'Case Choose Evaluate EvaluationError If IsEmpty IsValid IsValidExpression Combination Extend External Factorial GetNextSerialValue Last Let PatternCount Random RGB Self SerialIncrement SetPrecision',
-    // JSON
-    'JSONSetElement JSONGetElement JSONDeleteElement JSONListKeys JSONListValues JSONFormatElements',
-    // Encoding
-    'Base64Encode Base64Decode TextEncode TextDecode',
-    // Query/Iteration
-    'ExecuteSQL While',
-].join(' ');
+/** A table, field, function or Let variable name; FileMaker allows any letters, digits, '_' and '.'. */
+export const NAME_SOURCE = String.raw`[\p{L}_][\p{L}\p{Nd}_.]*`;
+/** $local and $$global variables. '~' is allowed, e.g. $~private. */
+export const VARIABLE_SOURCE = String.raw`\$\$?[\p{L}_~][\p{L}\p{Nd}_.~]*`;
+/** ~name Let variables, a convention for marking a Let binding as local. */
+export const LET_VARIABLE_SOURCE = String.raw`~[\p{L}\p{Nd}_.~]*`;
+export const NUMBER_SOURCE = String.raw`[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|\.[0-9]+(?:[eE][+-]?[0-9]+)?`;
+/** Table::Field, one token even with blanks around the '::'. */
+export const FIELD_REFERENCE_SOURCE = String.raw`${NAME_SOURCE}[ \t]*::[ \t]*${NAME_SOURCE}`;
+/** ${ ... } quotes a table or field name that collides with a reserved word, e.g. ${Table::If}. */
+export const QUOTED_NAME_SOURCE = String.raw`\$\{[^}]*\}?`;
+export const OPERATOR_SOURCE = String.raw`<=|>=|<>|≠|≤|≥|::|[+\-*/=^<>&;,]`;
+export const PARAGRAPH_MARK = '¶';
 
-export const VARIABLE_PATTERN = /\$\$?[A-Za-z_][A-Za-z0-9_]*/;
-export const NUMBER_PATTERN = /\b(?:\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)\b/;
-export const OPERATOR_PATTERN = /<=|>=|<>|[+\-*\/=^<>&;,≠≤≥]/;
+export const VARIABLE_PATTERN = new RegExp(VARIABLE_SOURCE, 'u');
+export const NUMBER_PATTERN = new RegExp(NUMBER_SOURCE, 'u');
+export const OPERATOR_PATTERN = new RegExp(OPERATOR_SOURCE, 'u');
 
-function toSet(spaceJoined) {
-    return new Set(spaceJoined.split(/\s+/).filter(Boolean));
+// Space-joined forms, for consumers that hand word lists to a scanner that does its own lookup
+export const KEYWORDS = LOGICAL_KEYWORDS.join(' ');
+export const FUNCTIONS = FUNCTION_NAMES.join(' ');
+export const BUILTIN_CONSTANTS = [...CONSTANT_NAMES, ...GET_CONSTANT_NAMES].join(' ');
+
+function lowerSet(names) {
+    return new Set(names.map((name) => name.toLowerCase()));
 }
 
-// Set forms of the three word lists above, for consumers that classify a bare word token
-// themselves (filemaker-highlight.js, filemaker-codemirror.js) rather than handing the raw
-// space-joined lists to a scanner that does its own lookup (hljs-language.js).
-export const KEYWORD_SET = toSet(KEYWORDS);
-export const BUILT_IN_SET = toSet(BUILTIN_CONSTANTS);
-export const FUNCTION_SET = toSet(FUNCTIONS);
+export const KEYWORD_SET = lowerSet(LOGICAL_KEYWORDS);
+export const FUNCTION_SET = lowerSet(FUNCTION_NAMES);
+export const CONSTANT_SET = lowerSet(CONSTANT_NAMES);
+export const GET_CONSTANT_SET = lowerSet(GET_CONSTANT_NAMES);
+/** Named constants plus Get ( ... ) parameter names. */
+export const BUILT_IN_SET = new Set([...CONSTANT_SET, ...GET_CONSTANT_SET]);

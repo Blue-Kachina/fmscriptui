@@ -226,6 +226,9 @@ pre:has(> code.language-filemaker) {
 code.language-filemaker .hljs-keyword       { color: #6d28d9; }
 code.language-filemaker .hljs-title.function_ { color: #7c3aed; }
 code.language-filemaker .hljs-built_in      { color: #2563eb; }
+code.language-filemaker .hljs-literal       { color: #0f766e; }
+code.language-filemaker .hljs-property      { color: #15803d; }
+code.language-filemaker .hljs-symbol        { color: #c2410c; }
 code.language-filemaker .hljs-variable      { color: #9333ea; }
 code.language-filemaker .hljs-number        { color: #1d4ed8; }
 code.language-filemaker .hljs-string        { color: #0369a1; }

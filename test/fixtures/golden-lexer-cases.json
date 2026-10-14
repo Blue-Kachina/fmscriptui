@@ -1,0 +1,251 @@
+{
+  "about": "Vendored from FMCuttingBoard by tools/sync-upstream.mjs; do not edit by hand. Each case lists the non-whitespace tokens of \"calc\" as TYPE:text. test/lexer.test.js runs them against src/filemaker-lexer.js.",
+  "source": {
+    "repo": "Blue-Kachina/fmcuttingboard",
+    "path": "shared/fixtures/golden/cases.json",
+    "commit": "3c8f072f318e1dfadfe820ee9948c118d70c306b"
+  },
+  "cases": [
+    {
+      "id": "field-references",
+      "calc": "Contacts::FirstName & Contacts :: Last_Name",
+      "tokens": [
+        "FIELD_REFERENCE:Contacts::FirstName",
+        "OPERATOR:&",
+        "FIELD_REFERENCE:Contacts :: Last_Name"
+      ]
+    },
+    {
+      "id": "paragraph-mark",
+      "calc": "\"a\" & ¶ & \"b\"",
+      "tokens": [
+        "STRING:\"a\"",
+        "OPERATOR:&",
+        "PARAGRAPH_MARK:¶",
+        "OPERATOR:&",
+        "STRING:\"b\""
+      ]
+    },
+    {
+      "id": "quoted-names",
+      "calc": "${Table::If} + 1",
+      "tokens": [
+        "QUOTED_NAME:${Table::If}",
+        "OPERATOR:+",
+        "NUMBER:1"
+      ]
+    },
+    {
+      "id": "no-java-keywords",
+      "calc": "boolean + int + void",
+      "tokens": [
+        "IDENTIFIER:boolean",
+        "OPERATOR:+",
+        "IDENTIFIER:int",
+        "OPERATOR:+",
+        "IDENTIFIER:void"
+      ]
+    },
+    {
+      "id": "single-quotes-are-not-strings",
+      "calc": "'lo'",
+      "tokens": [
+        "BAD_CHARACTER:'",
+        "IDENTIFIER:lo",
+        "BAD_CHARACTER:'"
+      ]
+    },
+    {
+      "id": "strings-span-lines-and-escape",
+      "calc": "\"multi\nline \\\"quoted\\\" ¶\"",
+      "tokens": [
+        "STRING:\"multi\nline \\\"quoted\\\" ¶\""
+      ]
+    },
+    {
+      "id": "unterminated-string-runs-to-end",
+      "calc": "\"abc ; Left ( x ; 1 )",
+      "tokens": [
+        "STRING:\"abc ; Left ( x ; 1 )"
+      ]
+    },
+    {
+      "id": "calls-in-any-case",
+      "calc": "substitute(x) + MyCustomFunction ()",
+      "tokens": [
+        "KEYWORD_FUNCTION:substitute",
+        "LPAREN:(",
+        "IDENTIFIER:x",
+        "RPAREN:)",
+        "OPERATOR:+",
+        "KEYWORD_FUNCTION:MyCustomFunction",
+        "LPAREN:(",
+        "RPAREN:)"
+      ]
+    },
+    {
+      "id": "get-constants",
+      "calc": "Get ( AccountName ) & get(SomeFutureConstant) & Left ( x ; 1 )",
+      "tokens": [
+        "KEYWORD_FUNCTION:Get",
+        "LPAREN:(",
+        "GET_CONSTANT:AccountName",
+        "RPAREN:)",
+        "OPERATOR:&",
+        "KEYWORD_FUNCTION:get",
+        "LPAREN:(",
+        "GET_CONSTANT:SomeFutureConstant",
+        "RPAREN:)",
+        "OPERATOR:&",
+        "KEYWORD_FUNCTION:Left",
+        "LPAREN:(",
+        "IDENTIFIER:x",
+        "OPERATOR:;",
+        "NUMBER:1",
+        "RPAREN:)"
+      ]
+    },
+    {
+      "id": "named-constants",
+      "calc": "True and jsonstring or Bold xor Trueness",
+      "tokens": [
+        "CONSTANT:True",
+        "KEYWORD_LOGICAL:and",
+        "CONSTANT:jsonstring",
+        "KEYWORD_LOGICAL:or",
+        "CONSTANT:Bold",
+        "KEYWORD_LOGICAL:xor",
+        "IDENTIFIER:Trueness"
+      ]
+    },
+    {
+      "id": "logical-keywords-any-case",
+      "calc": "AnD OR Not",
+      "tokens": [
+        "KEYWORD_LOGICAL:AnD",
+        "KEYWORD_LOGICAL:OR",
+        "KEYWORD_LOGICAL:Not"
+      ]
+    },
+    {
+      "id": "variables",
+      "calc": "$local & $$global & $~x & $",
+      "tokens": [
+        "IDENTIFIER:$local",
+        "OPERATOR:&",
+        "IDENTIFIER:$$global",
+        "OPERATOR:&",
+        "IDENTIFIER:$~x",
+        "OPERATOR:&",
+        "BAD_CHARACTER:$"
+      ]
+    },
+    {
+      "id": "tilde-let-variables",
+      "calc": "~x & ~sub.total~2",
+      "tokens": [
+        "IDENTIFIER:~x",
+        "OPERATOR:&",
+        "IDENTIFIER:~sub.total~2"
+      ]
+    },
+    {
+      "id": "unicode-names",
+      "calc": "顧客::名前 & 自作関数 ( 1 )",
+      "tokens": [
+        "FIELD_REFERENCE:顧客::名前",
+        "OPERATOR:&",
+        "KEYWORD_FUNCTION:自作関数",
+        "LPAREN:(",
+        "NUMBER:1",
+        "RPAREN:)"
+      ]
+    },
+    {
+      "id": "words-containing-keywords",
+      "calc": "android + notes",
+      "tokens": [
+        "IDENTIFIER:android",
+        "OPERATOR:+",
+        "IDENTIFIER:notes"
+      ]
+    },
+    {
+      "id": "numbers",
+      "calc": "1 + 2.5 - .5e3 * 3E-2",
+      "tokens": [
+        "NUMBER:1",
+        "OPERATOR:+",
+        "NUMBER:2.5",
+        "OPERATOR:-",
+        "NUMBER:.5e3",
+        "OPERATOR:*",
+        "NUMBER:3E-2"
+      ]
+    },
+    {
+      "id": "operators",
+      "calc": "a <> b ≠ c <= d ≤ e >= f ≥ g = h ^ i , j",
+      "tokens": [
+        "IDENTIFIER:a",
+        "OPERATOR:<>",
+        "IDENTIFIER:b",
+        "OPERATOR:≠",
+        "IDENTIFIER:c",
+        "OPERATOR:<=",
+        "IDENTIFIER:d",
+        "OPERATOR:≤",
+        "IDENTIFIER:e",
+        "OPERATOR:>=",
+        "IDENTIFIER:f",
+        "OPERATOR:≥",
+        "IDENTIFIER:g",
+        "OPERATOR:=",
+        "IDENTIFIER:h",
+        "OPERATOR:^",
+        "IDENTIFIER:i",
+        "OPERATOR:,",
+        "IDENTIFIER:j"
+      ]
+    },
+    {
+      "id": "comments",
+      "calc": "1 // line\n/* block\n ( */ 2",
+      "tokens": [
+        "NUMBER:1",
+        "LINE_COMMENT:// line",
+        "BLOCK_COMMENT:/* block\n ( */",
+        "NUMBER:2"
+      ],
+      "note": "Consecutive BLOCK_COMMENT tokens are merged (the JFlex lexer emits one per character)"
+    },
+    {
+      "id": "brackets-and-repetitions",
+      "calc": "Let ( [ a = 1 ] ; Table::F[2] )",
+      "tokens": [
+        "KEYWORD_FUNCTION:Let",
+        "LPAREN:(",
+        "LBRACKET:[",
+        "IDENTIFIER:a",
+        "OPERATOR:=",
+        "NUMBER:1",
+        "RBRACKET:]",
+        "OPERATOR:;",
+        "FIELD_REFERENCE:Table::F",
+        "LBRACKET:[",
+        "NUMBER:2",
+        "RBRACKET:]",
+        "RPAREN:)"
+      ]
+    },
+    {
+      "id": "dotted-names",
+      "calc": "a.b + Table.X::Field.Y",
+      "tokens": [
+        "IDENTIFIER:a.b",
+        "OPERATOR:+",
+        "FIELD_REFERENCE:Table.X::Field.Y"
+      ]
+    }
+  ]
+}

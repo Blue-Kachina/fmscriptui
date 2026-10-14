@@ -1,0 +1,8 @@
+// Single line comment example
+/*
+  Block comment example spanning
+  multiple lines
+*/
+"Quoted \"double\" string"
+"Escapes: a backslash \ and a literal pilcrow \¶" & ¶ & "next line"
+Let(x = 1; x)
